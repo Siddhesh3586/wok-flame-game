@@ -133,6 +133,13 @@ function sizzle(big = false) {
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 
 /* ---------- UI helpers ---------- */
+/* 3D: dynamic flame glow on counter/wok, driven by burner + heat */
+function syncGlow() {
+  const stage = document.querySelector('.stage');
+  const glow = G.burner ? [0.18, 0.42, 0.68, 1][G.heat] : 0;
+  stage.style.setProperty('--glow', glow);
+  stage.dataset.heat = String(G.heat);
+}
 function setHint(text) { const h = $('hint'); h.textContent = text; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
 function updateHud() {
   $('coins').textContent = G.coins; $('streak').textContent = G.streak;
@@ -202,7 +209,7 @@ function newOrder() {
   $('foodPieces').innerHTML = ''; $('foodPieces').style.transform = '';
   $('tossCount').textContent = '0';
   $('trayNote').textContent = 'ingredient ko kadhai mein drag karo 👆';
-  markTray(); updateMeters(); updateButtons();
+  markTray(); updateMeters(); updateButtons(); syncGlow();
   setHint('Tap the gold button to light the burner 🔥');
   const card = document.querySelector('.order-card');
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
@@ -239,7 +246,7 @@ function lightBurner() {
     $('flames').setAttribute('opacity', '0');
     setHint('Burner off hai — gold button dabao 🔥');
   }
-  updateButtons();
+  syncGlow(); updateButtons();
 }
 function addIngredient(id, dropX) {
   if (!G.playing) return;
@@ -266,6 +273,10 @@ function addIngredient(id, dropX) {
   drop.className = 'drop'; drop.textContent = ING[id].emoji;
   drop.style.left = (dropX != null ? dropX : 38 + Math.random() * 24) + '%';
   $('dropLayer').appendChild(drop); setTimeout(() => drop.remove(), 700);
+  const splash = document.createElement('span');
+  splash.className = 'splash';
+  splash.style.left = (dropX != null ? dropX : 50) + '%';
+  $('dropLayer').appendChild(splash); setTimeout(() => splash.remove(), 600);
   sizzle(true);
   const pieces = $('foodPieces');
   for (let i = 0; i < 5; i++) {
@@ -273,8 +284,11 @@ function addIngredient(id, dropX) {
     const ang = Math.random() * Math.PI * 2, rad = Math.random() * 105;
     c.setAttribute('cx', 210 + Math.cos(ang) * rad);
     c.setAttribute('cy', 99 + Math.sin(ang) * rad * 0.16);
-    c.setAttribute('rx', 9 + Math.random() * 9); c.setAttribute('ry', 4 + Math.random() * 3);
+    const depth = 0.65 + Math.random() * 0.85;   /* near pieces bigger, far pieces smaller */
+    c.setAttribute('rx', (9 + Math.random() * 9) * depth); c.setAttribute('ry', (4 + Math.random() * 3) * depth);
     c.setAttribute('fill', ING[id].color); c.setAttribute('class', 'food-piece');
+    c.setAttribute('opacity', String(0.72 + depth * 0.2));
+    c.dataset.depth = depth.toFixed(2);
     pieces.appendChild(c);
   }
   $('foodSurface').setAttribute('opacity', String(Math.min(.95, .35 + G.added.size * .1)));
@@ -300,9 +314,13 @@ function toss() {
   G.tosses++; $('tossCount').textContent = G.tosses;
   G.lastStirAt = now;
   const wok = $('wokBtn'); wok.classList.remove('tossing'); void wok.offsetWidth; wok.classList.add('tossing');
+  const stage = document.querySelector('.stage');
+  stage.classList.remove('tossing-now'); void stage.offsetWidth; stage.classList.add('tossing-now');
   document.querySelectorAll('.food-piece').forEach((p, i) => {
-    p.style.transform = 'translateY(' + (-14 - Math.random() * 22) + 'px)';
-    setTimeout(() => { p.style.transform = ''; }, 260 + i * 12);
+    const d = parseFloat(p.dataset.depth || 1);
+    p.classList.add('flying');
+    p.style.transform = 'translateY(' + (-20 - Math.random() * 34 * d) + 'px) scale(' + (1.15 + d * 0.45) + ') rotate(' + (Math.random() * 50 - 25) + 'deg)';
+    setTimeout(() => { p.style.transform = ''; p.classList.remove('flying'); }, 280 + i * 12);
   });
   sizzle(true); tone(340, .14, 'triangle', .07); buzz(25);
   if (G.cooked >= 70) setHint('Cooked ho gaya! Serve kar do 🍽️');
@@ -387,17 +405,31 @@ function tick(now) {
     if (G.heat === 3) G.burn = Math.min(100, G.burn + (stirring ? .9 : 3.6) * dt);
     if (G.cooked > 105) G.burn = Math.min(100, G.burn + 2.2 * dt);
     G.steamAcc += dt * (G.heat + (stirring ? 2 : 0));
-    if (G.steamAcc > .55) { G.steamAcc = 0; spawnSteam(G.burn > 55); if (Math.random() < .5) sizzle(); }
+    if (G.steamAcc > .55) { G.steamAcc = 0; spawnSteam(G.burn > 55); if (G.heat === 3) spawnEmber(); if (Math.random() < .5) sizzle(); }
     if (G.cooked >= 70 && !G.serveHinted) { G.serveHinted = true; setHint('Cooked! Serve button dabao 🍽️ (zyada pakaya toh jalega)'); }
     if (G.cooked < 70) G.serveHinted = false;
   }
   updateMeters(); updateButtons();
 }
 function spawnSteam(smoke) {
+  const box = $('steam'); if (box.childElementCount > 26) return;   /* particle cap */
   const s = document.createElement('i');
   if (smoke) s.className = 'smoke';
-  s.style.left = (34 + Math.random() * 32) + '%';
-  $('steam').appendChild(s); setTimeout(() => s.remove(), 2000);
+  const depth = Math.random();                                       /* 0 far .. 1 near viewer */
+  s.style.left = (32 + Math.random() * 36) + '%';
+  s.style.setProperty('--sz', (16 + depth * 30) + 'px');
+  s.style.setProperty('--blur', (1.5 + depth * 4.5) + 'px');
+  s.style.setProperty('--op', String(0.35 + depth * 0.55));
+  s.style.setProperty('--grow', String(1.5 + depth * 1.5));
+  s.style.setProperty('--drift', (Math.random() * 44 - 12) + 'px');
+  box.appendChild(s); setTimeout(() => s.remove(), 2200);
+}
+function spawnEmber() {
+  const box = $('emberLayer'); if (!box || box.childElementCount > 18) return;
+  const e = document.createElement('i');
+  e.style.left = (36 + Math.random() * 28) + '%';
+  e.style.setProperty('--ex', (Math.random() * 56 - 28) + 'px');
+  box.appendChild(e); setTimeout(() => e.remove(), 1200);
 }
 
 /* ---------- hands-on: drag spoon to stir, flick to toss ---------- */
@@ -419,7 +451,11 @@ function initSpoon() {
     const y = Math.max(-30, Math.min(r.height - 110, e.clientY - r.top - drag.dy));
     spoon.style.left = x + 'px'; spoon.style.top = y + 'px'; spoon.style.right = 'auto';
     const now = performance.now(), dt = Math.max(1, now - drag.lastT);
-    const vy = (e.clientY - drag.lastY) / dt;
+    const vy = (e.clientY - drag.lastY) / dt, vx = (e.clientX - drag.lastX) / dt;
+    const tilt = Math.max(-26, Math.min(26, vx * 16));
+    const lean = Math.max(-14, Math.min(20, -vy * 12));
+    spoon.style.transform = 'perspective(520px) rotate(' + tilt + 'deg) rotateX(' + lean + 'deg) scale(1.06)';
+    spoon.style.setProperty('--spoonShadowX', (-14 - vx * 22) + 'px');
     if (vy < -0.95 && G.added.size) toss();           /* quick flick up = toss */
     /* stirring = angular movement of spoon tip around wok centre */
     const cx = r.left + r.width / 2, cy = r.top + r.height * 0.34;
@@ -432,7 +468,7 @@ function initSpoon() {
     }
     drag.lastAng = ang; drag.lastX = e.clientX; drag.lastY = e.clientY; drag.lastT = now;
   });
-  const end = () => { drag = null; spoon.classList.remove('dragging'); };
+  const end = () => { drag = null; spoon.classList.remove('dragging'); spoon.style.transform = ''; };
   spoon.addEventListener('pointerup', end);
   spoon.addEventListener('pointercancel', end);
   spoon.addEventListener('keydown', e => {
@@ -493,8 +529,39 @@ function renderMenu() {
   ).join('');
 }
 
+/* ---------- 3D parallax tilt ---------- */
+function initParallax() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+  const apply = () => {
+    cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
+    root.style.setProperty('--tiltX', cx.toFixed(3));
+    root.style.setProperty('--tiltY', cy.toFixed(3));
+    raf = (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) ? requestAnimationFrame(apply) : null;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;      /* don't fight spoon/ingredient drags */
+    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    kick();
+  }, { passive: true });
+  /* gyro where the browser allows it without a permission prompt (Android etc.);
+     iOS needs a user-gesture permission request, so we simply skip there. */
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    window.addEventListener('deviceorientation', e => {
+      if (e.gamma == null || e.beta == null) return;
+      tx = Math.max(-1, Math.min(1, e.gamma / 26));
+      ty = Math.max(-1, Math.min(1, (e.beta - 42) / 26));
+      kick();
+    }, { passive: true });
+  }
+}
+
 /* ---------- wire up ---------- */
-buildTray(); updateHud(); renderMenu(); initSpoon(); initTrayDrag();
+buildTray(); updateHud(); renderMenu(); initSpoon(); initTrayDrag(); initParallax(); syncGlow();
 $('burnerBtn').addEventListener('click', lightBurner);
 $('tossBtn').addEventListener('click', toss);
 $('wokBtn').addEventListener('click', () => { if (G.added.size) toss(); });
@@ -503,6 +570,7 @@ $('heat').addEventListener('input', e => {
   G.heat = Number(e.target.value);
   $('heatLabel').textContent = ['Off','Low','Medium ★','High 🔥'][G.heat];
   $('flames').setAttribute('opacity', G.burner && G.heat > 0 ? String(.45 + G.heat * .2) : '0');
+  syncGlow();
   if (G.heat === 3) setHint('High heat! Spoon ghumate raho, warna jalega 🔥');
   else if (G.heat === 2) setHint('Medium heat — perfect sweet spot ★');
 });

@@ -19,7 +19,8 @@ A hands-on night-market wok cooking game. **You control the spoon** — drag it 
 - Scoring on accuracy, cook quality, speed, tosses and stirring → 1–3 stars, coins, combo streak, confetti on 3 stars
 - 5-order shifts with summary, best shift + unlocks saved in `localStorage`
 - Generated WebAudio sizzle/clicks (mute toggle), haptics on mobile, keyboard support (focus spoon → arrows stir, Space toss)
+- **3D night-market scene** — CSS perspective + parallax tilt (mouse/gyro, reduced-motion safe), layered depth (bokeh → counter plane → wok → tray), 3D wok with rim/inner-wall shading, moving specular highlight, cast shadow, flame ring with embers and heat-driven counter glow, depth steam particles, raised bevel ingredient tiles, chunky physical buttons, spoon velocity tilt with moving cast shadow, toss sends food flying toward the viewer
 - Mobile-first portrait layout, warm bokeh night-market look, reduced-motion support
 
 ## Tech
-Vanilla HTML/CSS/JS, inline SVG wok, Pointer Events for drag/stir/flick (transform-only, smooth on mobile). No libraries, no backend, no external assets. Original game and artwork.
+Vanilla HTML/CSS/JS, inline SVG wok, CSS 3D transforms + layered gradients/shadows for depth (no WebGL, no libraries), Pointer Events for drag/stir/flick (transform/opacity-only, capped particles, smooth on mobile). No backend, no external assets. Original game and artwork.

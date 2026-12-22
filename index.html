@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="vignette" aria-hidden="true"></div>
+<div class="keylight" aria-hidden="true"></div>
 <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <main class="phone" id="app">
@@ -43,7 +45,10 @@
 
   <p class="hint" id="hint" role="status">Tap the gold button to light the burner</p>
 
-  <section class="stage" aria-label="Wok">
+  <section class="stage" id="stage" aria-label="Wok">
+    <div class="counter-plane" aria-hidden="true"></div>
+    <div class="burner-glow" aria-hidden="true"></div>
+    <div class="wok-shadow" aria-hidden="true"></div>
     <div class="steam" id="steam" aria-hidden="true"></div>
     <button class="wok-btn" id="wokBtn" type="button" aria-label="Tap the wok to toss">
       <svg class="wok-svg" viewBox="0 0 420 300" role="img" aria-label="A big wok on a burner">
@@ -54,29 +59,51 @@
           <radialGradient id="foodGrad" cx="50%" cy="40%" r="70%">
             <stop offset="0%" stop-color="#f6c453"/><stop offset="100%" stop-color="#c96a1e"/>
           </radialGradient>
+          <linearGradient id="rimMetal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9a8d7d"/><stop offset="35%" stop-color="#4c443c"/><stop offset="70%" stop-color="#211c18"/><stop offset="100%" stop-color="#6e6154"/>
+          </linearGradient>
+          <radialGradient id="innerWall" cx="50%" cy="18%" r="85%">
+            <stop offset="0%" stop-color="#171310"/><stop offset="55%" stop-color="#2e2823"/><stop offset="88%" stop-color="#574c40"/><stop offset="100%" stop-color="#8d7d69"/>
+          </radialGradient>
+          <linearGradient id="handleMetal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8d7d69"/><stop offset="50%" stop-color="#453c33"/><stop offset="100%" stop-color="#171310"/>
+          </linearGradient>
+          <radialGradient id="flameCore" cx="50%" cy="85%" r="80%">
+            <stop offset="0%" stop-color="#fff3b0"/><stop offset="45%" stop-color="#ffb03a"/><stop offset="100%" stop-color="#f0511d"/>
+          </radialGradient>
         </defs>
         <g class="flames" id="flames" opacity="0">
           <path class="flame f1" d="M150 292c-14-26 4-34 2-58 16 16 26 30 18 58z"/>
           <path class="flame f2" d="M196 296c-16-34 6-44 4-74 20 20 30 40 20 74z"/>
           <path class="flame f3" d="M244 292c-14-26 4-34 2-58 16 16 26 30 18 58z"/>
+          <path class="flame f4" d="M118 288c-10-20 3-26 2-44 12 12 20 23 14 44z"/>
+          <path class="flame f5" d="M282 288c-10-20 3-26 2-44 12 12 20 23 14 44z"/>
+          <path class="flame f6" d="M172 294c-11-24 4-30 2-52 14 14 22 27 15 52z"/>
+          <path class="flame f7" d="M222 294c-11-24 4-30 2-52 14 14 22 27 15 52z"/>
+          <ellipse class="flame-ring" cx="210" cy="290" rx="104" ry="13" fill="none" stroke="url(#flameCore)" stroke-width="7" opacity=".55"/>
         </g>
         <ellipse cx="210" cy="282" rx="92" ry="14" fill="#1c120a"/>
         <ellipse cx="210" cy="276" rx="76" ry="11" fill="#33200f"/>
-        <path d="M18 108h34M368 108h34" stroke="#4a4038" stroke-width="13" stroke-linecap="round"/>
+        <path d="M14 104h40M366 104h40" stroke="url(#handleMetal)" stroke-width="15" stroke-linecap="round"/><path d="M16 99h36M368 99h36" stroke="#cbb99e" stroke-width="3" stroke-linecap="round" opacity=".55"/>
         <path class="wok-body" d="M34 96h352c-10 92-74 158-176 158S44 188 34 96z" fill="url(#wokMetal)"/>
-        <ellipse cx="210" cy="97" rx="176" ry="30" fill="#211c18"/>
+        <ellipse cx="210" cy="97" rx="176" ry="30" fill="url(#innerWall)"/>
+        <ellipse cx="210" cy="97" rx="176" ry="30" fill="none" stroke="url(#rimMetal)" stroke-width="7"/>
+        <path d="M40 90a176 30 0 0 1 340 0" fill="none" stroke="#e8dcc6" stroke-width="3" opacity=".5"/>
+        <circle cx="52" cy="112" r="4.5" fill="#9a8d7d"/><circle cx="72" cy="124" r="4.5" fill="#857668"/>
+        <circle cx="368" cy="112" r="4.5" fill="#9a8d7d"/><circle cx="348" cy="124" r="4.5" fill="#857668"/>
         <ellipse class="food" id="foodSurface" cx="210" cy="99" rx="150" ry="23" fill="url(#foodGrad)" opacity="0"/>
         <g id="foodPieces"></g>
         <g class="spatula">
           <path d="M318 44l62-34" stroke="#c9b8a3" stroke-width="10" stroke-linecap="round"/>
           <path d="M286 66l44-30 12 16-40 30c-10 7-24-6-16-16z" fill="#d8c7ae"/>
         </g>
-        <ellipse cx="150" cy="150" rx="66" ry="26" fill="#ffffff" opacity=".10" transform="rotate(-18 150 150)"/>
+        <ellipse class="specular" cx="150" cy="150" rx="66" ry="26" fill="#ffffff" opacity=".13" transform="rotate(-18 150 150)"/><ellipse class="specular2" cx="292" cy="196" rx="42" ry="15" fill="#ffb35c" opacity=".12" transform="rotate(14 292 196)"/>
       </svg>
     </button>
+    <div class="ember-layer" id="emberLayer" aria-hidden="true"></div>
     <div class="drop-layer" id="dropLayer" aria-hidden="true"></div>
     <div class="spatula-drag" id="spatula" role="button" tabindex="0" aria-label="Drag the spoon to stir, flick up to toss" title="Drag to stir · flick up to toss">
-      <svg viewBox="0 0 60 150" aria-hidden="true"><path d="M34 4l8 78" stroke="#a97c50" stroke-width="9" stroke-linecap="round"/><path d="M18 84c14-6 30 2 32 18 2 20-12 40-26 40S2 124 4 106c1-11 6-19 14-22z" fill="#d8c7ae" stroke="#b39a78" stroke-width="3"/><ellipse cx="27" cy="112" rx="13" ry="19" fill="#c4ab87"/></svg>
+      <svg viewBox="0 0 60 150" aria-hidden="true"><defs><linearGradient id="spoonMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4e7cf"/><stop offset="45%" stop-color="#cdb593"/><stop offset="100%" stop-color="#8a6f4d"/></linearGradient><linearGradient id="spoonWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c98d54"/><stop offset="55%" stop-color="#8a5a2e"/><stop offset="100%" stop-color="#5d3a1a"/></linearGradient></defs><path d="M34 4l8 78" stroke="url(#spoonWood)" stroke-width="10" stroke-linecap="round"/><path d="M31 5l8 76" stroke="#e8b87d" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M18 84c14-6 30 2 32 18 2 20-12 40-26 40S2 124 4 106c1-11 6-19 14-22z" fill="url(#spoonMetal)" stroke="#7d6444" stroke-width="3"/><ellipse cx="27" cy="112" rx="13" ry="19" fill="#a98a63" opacity=".8"/><ellipse cx="21" cy="104" rx="6" ry="11" fill="#fff7e6" opacity=".55" transform="rotate(-14 21 104)"/></svg>
     </div>
     <div class="meters">
       <div class="meter"><span>Cooked</span><div class="meter-track"><div class="meter-fill cooked" id="cookedFill"></div><i class="ideal"></i></div><b id="cookedText">0%</b></div>
