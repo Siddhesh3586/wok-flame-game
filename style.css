@@ -334,3 +334,24 @@ body{perspective:1100px}
   .counter-plane{transform:rotateX(64deg)}
   .sheet{transform:none}
 }
+
+/* === Unique identity: Night-Market Stall (Batch 16) === */
+body{background:linear-gradient(180deg,#2a1206 0,#3d1e0e 30%,#241105 100%)}
+.phone::before{content:"";display:block;height:22px;margin:-12px -14px 2px;background:repeating-linear-gradient(90deg,#b53a1e 0 34px,#f5b93f 34px 68px);border-radius:0 0 14px 14px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.brand strong{letter-spacing:.06em;text-transform:uppercase}
+.brand small{color:var(--gold)}
+.pill,.icon-btn{border-radius:8px!important;border:1.5px solid rgba(245,185,63,.55)}
+.order-card{border:2px dashed rgba(245,185,63,.6);border-radius:6px;background:linear-gradient(180deg,#fff3d9,#ffe9c4);color:#4a2408}
+.order-card .dish,.order-card .customer{color:#4a2408}
+.order-head{border-bottom:2px dashed rgba(181,58,30,.45);padding-bottom:6px}
+.heat-panel{border-radius:10px;border:1.5px solid rgba(245,185,63,.5);background:rgba(30,16,6,.85);backdrop-filter:none}
+.gold-btn,.ghost-btn,.serve-btn{border-radius:10px;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+.gold-btn:active,.ghost-btn:active,.serve-btn:active{box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.sheet{border-radius:18px 18px 6px 6px;border:2px solid rgba(245,185,63,.55)}
+.sheet h2{text-transform:uppercase;letter-spacing:.03em}
+.menu-list>*{border-radius:8px}
+.how{border-top:2px dashed rgba(245,185,63,.45)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.order-head{color:#b53a1e}.order-count{color:#8a5a2a}.dish-note{color:#a34d12}
+.checklist li{color:#4a2408}.checklist li .box{border-color:#a34d12}
+.checklist li.done{color:#1e7a34}.patience span{color:#fff7ea}
